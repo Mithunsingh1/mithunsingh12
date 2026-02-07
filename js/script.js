@@ -159,7 +159,12 @@
                 const stat = entry.target.querySelector('.stat-number');
                 if (!stat || stat.dataset.animated) return;
 
-                animateCounter(stat, parseInt(stat.dataset.target, 10));
+                const target = parseInt(stat.dataset.target, 10);
+                const suffix = typeof stat.dataset.suffix !== 'undefined'
+                    ? stat.dataset.suffix
+                    : (target >= 100 ? '+' : '');
+
+                animateCounter(stat, target, suffix);
                 stat.dataset.animated = 'true';
                 observer.unobserve(entry.target);
             });
@@ -168,14 +173,14 @@
         targets.forEach(target => observer.observe(target));
     }
 
-    function animateCounter(element, target, duration = 2000) {
+    function animateCounter(element, target, suffix = '', duration = 2000) {
         let start = 0;
         const increment = target / (duration / 16);
 
         const timer = setInterval(() => {
             start += increment;
             const value = start >= target ? target : Math.floor(start);
-            element.textContent = value + (target >= 100 ? '+' : '');
+            element.textContent = `${value}${suffix}`;
 
             if (value >= target) {
                 clearInterval(timer);
